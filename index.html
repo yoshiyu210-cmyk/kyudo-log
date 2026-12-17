@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>弓道練習記録</title>
+  <meta name="theme-color" content="#2d4b3e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-alt: #efede6;
+      --text: #1e2421;
+      --text-muted: #5e6661;
+      --primary: #2d4b3e;
+      --primary-hover: #22392f;
+      --primary-light: #e6efe9;
+      --accent: #b84a39;
+      --border: #dcd8cd;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(30, 36, 33, 0.06);
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 calc(var(--nav-height) + env(safe-area-inset-bottom) + 20px) 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    header.app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header.app-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    header.app-header .header-sub {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-grid .form-group {
+      margin-bottom: 0;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="month"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(45, 75, 62, 0.14);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .quick-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .hit-rate-box {
+      background: var(--primary-light);
+      border: 1px solid #c5d8cd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+    }
+
+    .hit-rate-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .hit-rate-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: #fff5f4;
+      color: var(--accent);
+      border-color: #f0c7c1;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-name {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .log-date {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .log-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .badge-rate {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .log-detail {
+      font-size: 0.9rem;
+      margin: 6px 0;
+      white-space: pre-wrap;
+    }
+
+    .log-detail-label {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.82rem;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0;
+    }
+
+    .tag {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    .note-list-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .note-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .note-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 12px;
+      font-size: 0.92rem;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-icon {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e2421;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1 id="headerTitle">弓道練習記録</h1>
+      <div class="header-sub" id="headerSub">記録の入力</div>
+    </div>
+    <div class="header-sub" id="totalCountBadge">全0回</div>
+  </header>
+
+  <main>
+    <!-- 1. 記録入力タブ -->
+    <section id="tab-record" class="tab-panel active">
+      <form id="recordForm">
+        <input type="hidden" id="editingId" value="" />
+
+        <div class="card">
+          <h2 class="card-title" id="formCardTitle">基本情報・環境</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="dateInput">練習日</label>
+              <input type="date" id="dateInput" required />
+            </div>
+            <div class="form-group">
+              <label for="timeInput">開始時刻</label>
+              <input type="time" id="timeInput" />
+            </div>
+            <div class="form-group full-width">
+              <label for="placeInput">練習場所</label>
+              <input type="text" id="placeInput" list="placeSuggestions" placeholder="例：〇〇市弓道場（近的）" />
+              <datalist id="placeSuggestions">
+                <option value="近的道場"></option>
+                <option value="遠的道場"></option>
+                <option value="市民弓道場"></option>
+              </datalist>
+            </div>
+            <div class="form-group">
+              <label for="weatherInput">天気</label>
+              <select id="weatherInput">
+                <option value="">選択してください</option>
+                <option value="晴れ">晴れ</option>
+                <option value="曇り">曇り</option>
+                <option value="雨">雨</option>
+                <option value="雪">雪</option>
+                <option value="風強め">風強め</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="tempInput">気温（℃）</label>
+              <input type="number" id="tempInput" step="0.1" placeholder="例：18.5" />
+            </div>
+            <div class="form-group">
+              <label for="humidityInput">湿度（％）</label>
+              <input type="number" id="humidityInput" min="0" max="100" step="1" placeholder="例：55" />
+            </div>
+            <div class="form-group">
+              <label for="conditionInput">体調・コンディション</label>
+              <select id="conditionInput">
+                <option value="">選択してください</option>
+                <option value="良好">良好</option>
+                <option value="普通">普通</option>
+                <option value="やや疲れ気味">やや疲れ気味</option>
+                <option value="万全ではない">万全ではない</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">矢数・的中数・的中率</h2>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="arrowsInput">矢数（本）</label>
+              <input type="number" id="arrowsInput" min="0" step="1" placeholder="例：20" required />
+              <div class="quick-add-row">
+                <button type="button" class="chip-btn" onclick="addArrows(4)">+4射</button>
+                <button type="button" class="chip-btn" onclick="addArrows(12)">+12射</button>
+                <button type="button" class="chip-btn" onclick="addArrows(20)">+20射</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="hitsInput">的中数（本）</label>
+              <input type="number" id="hitsInput" min="0" step="1" placeholder="例：12" required />
+              <div class="quick-add-row">
+                <button type="button" class="chip-btn" onclick="addHits(1)">+1中</button>
+                <button type="button" class="chip-btn" onclick="addHits(4)">+4中</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hit-rate-box">
+            <span class="hit-rate-label">的中率（自動計算）</span>
+            <span class="hit-rate-value" id="calculatedRate">0.0%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">目標・工夫・指導・課題</h2>
+
+          <div class="form-group">
+            <label>重点意識ポイント（任意・複数選択可）</label>
+            <div class="tag-list" id="focusChips">
+              <button type="button" class="chip-btn focus-chip" data-tag="足踏み・胴造り">足踏み・胴造り</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="弓構え・打起し">弓構え・打起し</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="大三">大三</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="引き分け">引き分け</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="会・詰め合い">会・詰め合い</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="離れ・残心">離れ・残心</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="手の内・妻手">手の内・妻手</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="呼吸・精神面">呼吸・精神面</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="goalInput">その日の目標</label>
+            <textarea id="goalInput" placeholder="例：引き分けで縦線を崩さず、会の伸び合いを意識する"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="actionInput">目標を達成するためにやったこと</label>
+            <textarea id="actionInput" placeholder="例：1手ごとに動作を確認し、的中よりも離れ後の残心を意識して引いた"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="adviceInput">先生からの指導内容</label>
+            <textarea id="adviceInput" placeholder="例：大三で右肘が上がりすぎている。左肩を落とす意識を持つこと"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="nextIssueInput">次回の課題</label>
+            <textarea id="nextIssueInput" placeholder="例：次回は前半の4射で左肩の力みを抜くことから始める"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="gearMemoInput">道具・気づきメモ（任意）</label>
+            <input type="text" id="gearMemoInput" placeholder="例：弦音良好、弓返りスムーズ" />
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="submitBtn">記録を保存する</button>
+            <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">編集をキャンセル</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. 履歴一覧タブ -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">絞り込み・検索</h2>
+        <div class="filter-bar">
+          <div>
+            <label for="filterMonth">対象月</label>
+            <input type="month" id="filterMonth" onchange="renderHistory()" />
+          </div>
+          <div>
+            <label for="filterKeyword">キーワード検索</label>
+            <input type="text" id="filterKeyword" placeholder="指導・課題・場所など" oninput="renderHistory()" />
+          </div>
+        </div>
+        <button type="button" class="chip-btn" onclick="clearHistoryFilters()">条件をリセット</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- 3. 月次・年次成長分析タブ -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h2 class="card-title" style="margin:0;">成長推移グラフ</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="chip-btn active" id="modeMonthlyBtn" onclick="setAnalyticsMode('monthly')">月次推移</button>
+            <button type="button" class="chip-btn" id="modeYearlyBtn" onclick="setAnalyticsMode('yearly')">年次推移</button>
+          </div>
+        </div>
+        <p class="log-meta" style="margin:8px 0 12px;">棒グラフ：総矢数 ／ 折れ線：平均的中率（%）</p>
+        <div class="chart-wrap">
+          <canvas id="growthChart"></canvas>
+        </div>
+      </div>
+
+      <div class="stats-grid" id="summaryStats"></div>
+
+      <div class="card">
+        <h2 class="card-title">期間別の集計表</h2>
+        <div id="periodTableWrap" style="overflow-x:auto;"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">重点意識ポイントの回数</h2>
+        <div id="focusRankingWrap"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">指導内容・次回課題の振り返り</h2>
+        <div id="notesReviewWrap"></div>
+      </div>
+    </section>
+
+    <!-- 4. データ管理（バックアップ・復元・CSV）タブ -->
+    <section id="tab-data" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">CSV出力（表計算ソフト用）</h2>
+        <p class="log-meta">ExcelやGoogleスプレッドシートで開ける形式で全記録をダウンロードします。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="exportCSV()">CSVをダウンロード</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">JSONバックアップ・取り込み（復元）</h2>
+        <p class="log-meta">
+          データは端末内のブラウザに保存されます。機種変更や定期保存用にJSONファイルを書き出し・取り込みできます。
+        </p>
+
+        <div class="form-group" style="margin-top:10px;">
+          <label for="importModeSelect">JSON取り込み時の扱い</label>
+          <select id="importModeSelect">
+            <option value="merge">現在のデータに追加（同じIDの記録はスキップ）</option>
+            <option value="overwrite">現在のデータをすべて上書きして置き換える</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="exportJSON()">JSONバックアップ保存</button>
+          <button type="button" class="btn btn-secondary" onclick="triggerJSONImport()">JSONファイルを取り込む</button>
+          <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" onchange="handleJSONFile(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">動作確認・初期化</h2>
+        <p class="log-meta">グラフや集計の見え方を試したい場合はサンプルデータを追加できます。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="addSampleData()">サンプルデータを追加</button>
+          <button type="button" class="btn btn-danger" onclick="clearAllData()">全データを削除</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="record" onclick="switchTab('record')">
+      <span class="nav-icon">✏️</span>
+      <span>記録する</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <span class="nav-icon">📋</span>
+      <span>履歴一覧</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="analytics" onclick="switchTab('analytics')">
+      <span class="nav-icon">📈</span>
+      <span>成長分析</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="data" onclick="switchTab('data')">
+      <span class="nav-icon">💾</span>
+      <span>データ管理</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'kyudo_practice_logs_v1';
+    let records = [];
+    let analyticsMode = 'monthly';
+    let growthChartInstance = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadRecords();
+      initDefaultDateTime();
+      bindEvents();
+      updateHitRateDisplay();
+      renderAll();
+      registerServiceWorker();
+    });
+
+    function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        records = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(records)) records = [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      updateHeaderBadge();
+    }
+
+    function updateHeaderBadge() {
+      document.getElementById('totalCountBadge').textContent = `全${records.length}回`;
+    }
+
+    function initDefaultDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('dateInput').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('timeInput').value = `${hh}:${min}`;
+    }
+
+    function bindEvents() {
+      document.getElementById('arrowsInput').addEventListener('input', updateHitRateDisplay);
+      document.getElementById('hitsInput').addEventListener('input', updateHitRateDisplay);
+
+      document.querySelectorAll('.focus-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('active');
+        });
+      });
+
+      document.getElementById('recordForm').addEventListener('submit', handleFormSubmit);
+    }
+
+    function addArrows(n) {
+      const el = document.getElementById('arrowsInput');
+      const current = Number(el.value) || 0;
+      el.value = Math.max(0, current + n);
+      updateHitRateDisplay();
+    }
+
+    function addHits(n) {
+      const el = document.getElementById('hitsInput');
+      const current = Number(el.value) || 0;
+      el.value = Math.max(0, current + n);
+      updateHitRateDisplay();
+    }
+
+    function calcRate(hits, arrows) {
+      if (!arrows || arrows <= 0) return 0;
+      return (hits / arrows) * 100;
+    }
+
+    function updateHitRateDisplay() {
+      const arrows = Number(document.getElementById('arrowsInput').value) || 0;
+      const hits = Number(document.getElementById('hitsInput').value) || 0;
+      const rate = calcRate(hits, arrows);
+      document.getElementById('calculatedRate').textContent = `${rate.toFixed(1)}%`;
+    }
+
+    function getSelectedFocusTags() {
+      return Array.from(document.querySelectorAll('.focus-chip.active')).map((el) => el.dataset.tag);
+    }
+
+    function setSelectedFocusTags(tags) {
+      const set = new Set(tags || []);
+      document.querySelectorAll('.focus-chip').forEach((btn) => {
+        btn.classList.toggle('active', set.has(btn.dataset.tag));
+      });
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const arrows = Number(document.getElementById('arrowsInput').value);
+      const hits = Number(document.getElementById('hitsInput').value);
+
+      if (arrows <= 0) {
+        showToast('矢数を1以上で入力してください');
+        return;
+      }
+      if (hits < 0) {
+        showToast('的中数は0以上で入力してください');
+        return;
+      }
+      if (hits > arrows) {
+        showToast('的中数が矢数を超えています');
+        return;
+      }
+
+      const editingId = document.getElementById('editingId').value;
+      const record = {
+        id: editingId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        date: document.getElementById('dateInput').value,
+        time: document.getElementById('timeInput').value,
+        place: document.getElementById('placeInput').value.trim(),
+        weather: document.getElementById('weatherInput').value,
+        temp: document.getElementById('tempInput').value !== '' ? Number(document.getElementById('tempInput').value) : null,
+        humidity: document.getElementById('humidityInput').value !== '' ? Number(document.getElementById('humidityInput').value) : null,
+        condition: document.getElementById('conditionInput').value,
+        arrows,
+        hits,
+        hitRate: Number(calcRate(hits, arrows).toFixed(1)),
+        focusTags: getSelectedFocusTags(),
+        goal: document.getElementById('goalInput').value.trim(),
+        action: document.getElementById('actionInput').value.trim(),
+        advice: document.getElementById('adviceInput').value.trim(),
+        nextIssue: document.getElementById('nextIssueInput').value.trim(),
+        gearMemo: document.getElementById('gearMemoInput').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editingId) {
+        const idx = records.findIndex((r) => r.id === editingId);
+        if (idx !== -1) records[idx] = record;
+        showToast('記録を更新しました');
+      } else {
+        records.push(record);
+        showToast('記録を保存しました');
+      }
+
+      saveRecords();
+      resetFormKeepContext();
+      renderAll();
+    }
+
+    function resetFormKeepContext() {
+      const keepPlace = document.getElementById('placeInput').value;
+      const keepWeather = document.getElementById('weatherInput').value;
+      const keepTemp = document.getElementById('tempInput').value;
+      const keepHumidity = document.getElementById('humidityInput').value;
+
+      document.getElementById('editingId').value = '';
+      document.getElementById('formCardTitle').textContent = '基本情報・環境';
+      document.getElementById('submitBtn').textContent = '記録を保存する';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+
+      document.getElementById('arrowsInput').value = '';
+      document.getElementById('hitsInput').value = '';
+      document.getElementById('goalInput').value = '';
+      document.getElementById('actionInput').value = '';
+      document.getElementById('adviceInput').value = '';
+      document.getElementById('nextIssueInput').value = '';
+      document.getElementById('gearMemoInput').value = '';
+      setSelectedFocusTags([]);
+
+      document.getElementById('placeInput').value = keepPlace;
+      document.getElementById('weatherInput').value = keepWeather;
+      document.getElementById('tempInput').value = keepTemp;
+      document.getElementById('humidityInput').value = keepHumidity;
+      updateHitRateDisplay();
+    }
+
+    function startEdit(id) {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+
+      document.getElementById('editingId').value = target.id;
+      document.getElementById('dateInput').value = target.date || '';
+      document.getElementById('timeInput').value = target.time || '';
+      document.getElementById('placeInput').value = target.place || '';
+      document.getElementById('weatherInput').value = target.weather || '';
+      document.getElementById('tempInput').value = target.temp ?? '';
+      document.getElementById('humidityInput').value = target.humidity ?? '';
+      document.getElementById('conditionInput').value = target.condition || '';
+      document.getElementById('arrowsInput').value = target.arrows ?? '';
+      document.getElementById('hitsInput').value = target.hits ?? '';
+      document.getElementById('goalInput').value = target.goal || '';
+      document.getElementById('actionInput').value = target.action || '';
+      document.getElementById('adviceInput').value = target.advice || '';
+      document.getElementById('nextIssueInput').value = target.nextIssue || '';
+      document.getElementById('gearMemoInput').value = target.gearMemo || '';
+      setSelectedFocusTags(target.focusTags || []);
+
+      document.getElementById('formCardTitle').textContent = '記録を編集中';
+      document.getElementById('submitBtn').textContent = '変更を保存する';
+      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      updateHitRateDisplay();
+      switchTab('record');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      document.getElementById('editingId').value = '';
+      document.getElementById('formCardTitle').textContent = '基本情報・環境';
+      document.getElementById('submitBtn').textContent = '記録を保存する';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+      document.getElementById('recordForm').reset();
+      initDefaultDateTime();
+      setSelectedFocusTags([]);
+      updateHitRateDisplay();
+      showToast('編集をキャンセルしました');
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('この練習記録を削除しますか？')) return;
+      records = records.filter((r) => r.id !== id);
+      saveRecords();
+      renderAll();
+      showToast('記録を削除しました');
+    }
+
+    function getSortedRecordsDesc() {
+      return [...records].sort((a, b) => {
+        const da = `${a.date || ''} ${a.time || ''}`;
+        const db = `${b.date || ''} ${b.time || ''}`;
+        return db.localeCompare(da);
+      });
+    }
+
+    function renderAll() {
+      updateHeaderBadge();
+      renderHistory();
+      renderAnalytics();
+    }
+
+    function clearHistoryFilters() {
+      document.getElementById('filterMonth').value = '';
+      document.getElementById('filterKeyword').value = '';
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      const monthFilter = document.getElementById('filterMonth').value;
+      const keyword = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+      const filtered = getSortedRecordsDesc().filter((r) => {
+        if (monthFilter && !(r.date || '').startsWith(monthFilter)) return false;
+        if (keyword) {
+          const hay = [
+            r.place, r.weather, r.condition, r.goal, r.action,
+            r.advice, r.nextIssue, r.gearMemo, ...(r.focusTags || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="card empty-msg">該当する練習記録がありません。</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map((r) => {
+        const rate = calcRate(r.hits, r.arrows).toFixed(1);
+        const envParts = [];
+        if (r.place) envParts.push(r.place);
+        if (r.weather) envParts.push(`天気:${r.weather}`);
+        if (r.temp !== null && r.temp !== undefined) envParts.push(`気温:${r.temp}℃`);
+        if (r.humidity !== null && r.humidity !== undefined) envParts.push(`湿度:${r.humidity}%`);
+        if (r.condition) envParts.push(`体調:${r.condition}`);
+
+        const tagsHtml = (r.focusTags && r.focusTags.length > 0)
+          ? `<div class="tag-list">${r.focusTags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>`
+          : '';
+
+        return `
+          <article class="log-item">
+            <div class="log-top">
+              <div>
+                <div class="log-date">${escapeHtml(r.date)} ${r.time ? escapeHtml(r.time) : ''}</div>
+                <div class="log-meta">${escapeHtml(envParts.join(' ／ '))}</div>
+              </div>
+              <div class="badge-rate">${r.hits}/${r.arrows}射 (${rate}%)</div>
+            </div>
+            ${tagsHtml}
+            ${r.goal ? `<div class="log-detail"><span class="log-detail-label">【目標】</span>${escapeHtml(r.goal)}</div>` : ''}
+            ${r.action ? `<div class="log-detail"><span class="log-detail-label">【やったこと】</span>${escapeHtml(r.action)}</div>` : ''}
+            ${r.advice ? `<div class="log-detail"><span class="log-detail-label">【先生からの指導】</span>${escapeHtml(r.advice)}</div>` : ''}
+            ${r.nextIssue ? `<div class="log-detail"><span class="log-detail-label">【次回の課題】</span>${escapeHtml(r.nextIssue)}</div>` : ''}
+            ${r.gearMemo ? `<div class="log-detail"><span class="log-detail-label">【道具・メモ】</span>${escapeHtml(r.gearMemo)}</div>` : ''}
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit('${r.id}')">編集</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">削除</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setAnalyticsMode(mode) {
+      analyticsMode = mode;
+      document.getElementById('modeMonthlyBtn').classList.toggle('active', mode === 'monthly');
+      document.getElementById('modeYearlyBtn').classList.toggle('active', mode === 'yearly');
+      renderAnalytics();
+    }
+
+    function buildGroupedStats(mode) {
+      const map = new Map();
+      records.forEach((r) => {
+        if (!r.date) return;
+        const key = mode === 'yearly' ? r.date.slice(0, 4) : r.date.slice(0, 7);
+        if (!map.has(key)) {
+          map.set(key, { period: key, sessions: 0, arrows: 0, hits: 0 });
+        }
+        const entry = map.get(key);
+        entry.sessions += 1;
+        entry.arrows += Number(r.arrows) || 0;
+        entry.hits += Number(r.hits) || 0;
+      });
+
+      return Array.from(map.values())
+        .sort((a, b) => a.period.localeCompare(b.period))
+        .map((item) => ({
+          ...item,
+          rate: Number(calcRate(item.hits, item.arrows).toFixed(1))
+        }));
+    }
+
+    function renderAnalytics() {
+      const totalSessions = records.length;
+      const totalArrows = records.reduce((sum, r) => sum + (Number(r.arrows) || 0), 0);
+      const totalHits = records.reduce((sum, r) => sum + (Number(r.hits) || 0), 0);
+      const overallRate = calcRate(totalHits, totalArrows).toFixed(1);
+
+      document.getElementById('summaryStats').innerHTML = `
+        <div class="stat-box"><div class="stat-name">総練習回数</div><div class="stat-num">${totalSessions}回</div></div>
+        <div class="stat-box"><div class="stat-name">総矢数</div><div class="stat-num">${totalArrows}本</div></div>
+        <div class="stat-box"><div class="stat-name">総的中数</div><div class="stat-num">${totalHits}本</div></div>
+        <div class="stat-box"><div class="stat-name">通算的中率</div><div class="stat-num">${overallRate}%</div></div>
+      `;
+
+      const grouped = buildGroupedStats(analyticsMode);
+      renderChart(grouped);
+
+      const tableWrap = document.getElementById('periodTableWrap');
+      if (grouped.length === 0) {
+        tableWrap.innerHTML = '<div class="empty-msg">データがありません。</div>';
+      } else {
+        const labelTitle = analyticsMode === 'yearly' ? '年' : '年月';
+        const rowsDesc = [...grouped].reverse();
+        tableWrap.innerHTML = `
+          <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+            <thead>
+              <tr style="border-bottom:2px solid var(--border); text-align:left;">
+                <th style="padding:8px;">${labelTitle}</th>
+                <th style="padding:8px;">回数</th>
+                <th style="padding:8px;">矢数</th>
+                <th style="padding:8px;">的中</th>
+                <th style="padding:8px;">的中率</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsDesc.map((g) => `
+                <tr style="border-bottom:1px solid var(--border);">
+                  <td style="padding:8px; font-weight:600;">${escapeHtml(g.period)}</td>
+                  <td style="padding:8px;">${g.sessions}</td>
+                  <td style="padding:8px;">${g.arrows}</td>
+                  <td style="padding:8px;">${g.hits}</td>
+                  <td style="padding:8px; font-weight:700; color:var(--primary);">${g.rate.toFixed(1)}%</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const tagCounts = new Map();
+      records.forEach((r) => {
+        (r.focusTags || []).forEach((t) => {
+          tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+        });
+      });
+      const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]);
+      const focusWrap = document.getElementById('focusRankingWrap');
+      focusWrap.innerHTML = sortedTags.length === 0
+        ? '<div class="empty-msg">重点意識ポイントの記録がまだありません。</div>'
+        : `<div class="tag-list">${sortedTags.map(([tag, cnt]) => `<span class="tag">${escapeHtml(tag)}：${cnt}回</span>`).join('')}</div>`;
+
+      const notesWrap = document.getElementById('notesReviewWrap');
+      const notes = getSortedRecordsDesc().filter((r) => r.advice || r.nextIssue);
+      notesWrap.innerHTML = notes.length === 0
+        ? '<div class="empty-msg">指導内容・次回課題のメモがまだありません。</div>'
+        : notes.slice(0, 15).map((r) => `
+            <div class="note-list-item">
+              <div class="note-date">${escapeHtml(r.date)} ${r.place ? `（${escapeHtml(r.place)}）` : ''}</div>
+              ${r.advice ? `<div class="log-detail"><span class="log-detail-label">指導：</span>${escapeHtml(r.advice)}</div>` : ''}
+              ${r.nextIssue ? `<div class="log-detail"><span class="log-detail-label">次回課題：</span>${escapeHtml(r.nextIssue)}</div>` : ''}
+            </div>
+          `).join('');
+    }
+
+    function renderChart(grouped) {
+      const ctx = document.getElementById('growthChart').getContext('2d');
+      if (growthChartInstance) {
+        growthChartInstance.destroy();
+      }
+
+      const labels = grouped.map((g) => g.period);
+      const arrowsData = grouped.map((g) => g.arrows);
+      const rateData = grouped.map((g) => g.rate);
+
+      growthChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              type: 'bar',
+              label: '総矢数（本）',
+              data: arrowsData,
+              backgroundColor: 'rgba(45, 75, 62, 0.25)',
+              borderColor: 'rgba(45, 75, 62, 0.8)',
+              borderWidth: 1,
+              yAxisID: 'yArrows'
+            },
+            {
+              type: 'line',
+              label: '平均的中率（%）',
+              data: rateData,
+              borderColor: '#b84a39',
+              backgroundColor: '#b84a39',
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 4,
+              yAxisID: 'yRate'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            yArrows: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              title: { display: true, text: '矢数（本）' }
+            },
+            yRate: {
+              type: 'linear',
+              position: 'right',
+              min: 0,
+              max: 100,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: '的中率（%）' }
+            }
+          }
+        }
+      });
+    }
+
+    function exportCSV() {
+      if (records.length === 0) {
+        showToast('出力する記録がありません');
+        return;
+      }
+
+      const headers = [
+        '日付', '開始時刻', '練習場所', '天気', '気温(℃)', '湿度(%)', '体調',
+        '矢数', '的中数', '的中率(%)', '重点ポイント', '目標', 'やったこと',
+        '先生からの指導内容', '次回の課題', '道具・メモ'
+      ];
+
+      const sorted = [...records].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const rows = sorted.map((r) => {
+        const rate = calcRate(r.hits, r.arrows).toFixed(1);
+        return [
+          r.date || '',
+          r.time || '',
+          r.place || '',
+          r.weather || '',
+          r.temp ?? '',
+          r.humidity ?? '',
+          r.condition || '',
+          r.arrows ?? 0,
+          r.hits ?? 0,
+          rate,
+          (r.focusTags || []).join(' / '),
+          r.goal || '',
+          r.action || '',
+          r.advice || '',
+          r.nextIssue || '',
+          r.gearMemo || ''
+        ];
+      });
+
+      const csvContent = [headers, ...rows]
+        .map((row) => row.map(escapeCSV).join(','))
+        .join('\r\n');
+
+      const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const blob = new Blob([bom, csvContent], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `kyudo_log_${formatToday()}.csv`);
+      showToast('CSVをダウンロードしました');
+    }
+
+    function escapeCSV(val) {
+      const s = String(val ?? '');
+      if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'kyudo-practice-log',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        records
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `kyudo_backup_${formatToday()}.json`);
+      showToast('JSONバックアップを保存しました');
+    }
+
+    function triggerJSONImport() {
+      document.getElementById('jsonFileInput').value = '';
+      document.getElementById('jsonFileInput').click();
+    }
+
+    function handleJSONFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const importedList = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed.records) ? parsed.records : null);
+
+          if (!importedList) {
+            showToast('有効な記録データが見つかりませんでした');
+            return;
+          }
+
+          const mode = document.getElementById('importModeSelect').value;
+          if (mode === 'overwrite') {
+            if (!confirm(`現在の記録（${records.length}件）をすべて削除し、${importedList.length}件で上書きしますか？`)) {
+              return;
+            }
+            records = importedList;
+            saveRecords();
+            renderAll();
+            showToast(`${importedList.length}件のデータで上書きしました`);
+          } else {
+            const existingIds = new Set(records.map((r) => r.id));
+            let added = 0;
+            importedList.forEach((item) => {
+              if (!item || !item.date) return;
+              const id = item.id || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+              if (!existingIds.has(id)) {
+                records.push({ ...item, id });
+                existingIds.add(id);
+                added += 1;
+              }
+            });
+            saveRecords();
+            renderAll();
+            showToast(`${added}件の新しい記録を取り込みました`);
+          }
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function formatToday() {
+      const d = new Date();
+      return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addSampleData() {
+      const samples = [
+        {
+          id: 'sample_1', date: '2025-10-18', time: '14:00', place: '近的道場',
+          weather: '晴れ', temp: 19, humidity: 50, condition: '良好',
+          arrows: 20, hits: 10, hitRate: 50.0,
+          focusTags: ['足踏み・胴造り', '引き分け'],
+          goal: '足踏みの幅を一定にし、左右均等に引く',
+          action: '毎射、足先と矢所のラインを確認してから構えた',
+          advice: '引き分け後半で打起しの高さが下がり気味。肩のラインを保つこと',
+          nextIssue: '大三から引き分けへの移行をスムーズにする', gearMemo: ''
+        },
+        {
+          id: 'sample_2', date: '2025-11-15', time: '13:30', place: '近的道場',
+          weather: '曇り', temp: 13, humidity: 48, condition: '普通',
+          arrows: 24, hits: 14, hitRate: 58.3,
+          focusTags: ['大三', '会・詰め合い'],
+          goal: '大三の位置を安定させ、会で縦に伸び合う',
+          action: '早気にならないよう、会に入ってから一呼吸置く練習をした',
+          advice: '妻手の力みが抜けてきて矢勢が良くなっている',
+          nextIssue: '離れで右手が後ろに逃げないよう残心を意識する', gearMemo: ''
+        },
+        {
+          id: 'sample_3', date: '2026-01-24', time: '10:00', place: '近的道場',
+          weather: '晴れ', temp: 7, humidity: 38, condition: 'やや疲れ気味',
+          arrows: 20, hits: 13, hitRate: 65.0,
+          focusTags: ['離れ・残心', '手の内・妻手'],
+          goal: '寒い日でも肩をすくめず、落ち着いた離れを出す',
+          action: '開始前に体操と素引きを十分に行い、指先を温めた',
+          advice: '角見の働きが安定してきた。残心で姿勢を崩さないように',
+          nextIssue: '後半の矢でも集中力を切らさない配分を作る', gearMemo: ''
+        },
+        {
+          id: 'sample_4', date: '2026-03-14', time: '14:00', place: '近的道場',
+          weather: '晴れ', temp: 16, humidity: 45, condition: '良好',
+          arrows: 28, hits: 20, hitRate: 71.4,
+          focusTags: ['会・詰め合い', '呼吸・精神面'],
+          goal: '的中を意識しすぎず、射法八節の流れをつなげる',
+          action: '的中数を見ずに矢を番え、自分の感覚だけで評価した',
+          advice: '全体の流れに落ち着きが出てきた。この調子で継続を',
+          nextIssue: '審査を意識した通し矢でも同じリズムを保つ', gearMemo: ''
+        }
+      ];
+
+      const existingIds = new Set(records.map((r) => r.id));
+      let added = 0;
+      samples.forEach((s) => {
+        if (!existingIds.has(s.id)) {
+          records.push(s);
+          added += 1;
+        }
+      });
+
+      saveRecords();
+      renderAll();
+      showToast(added > 0 ? `サンプルデータを${added}件追加しました` : 'サンプルデータは既に追加済みです');
+    }
+
+    function clearAllData() {
+      if (!confirm('保存されているすべての練習記録を削除します。よろしいですか？')) return;
+      records = [];
+      saveRecords();
+      renderAll();
+      showToast('全データを削除しました');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+
+      const subMap = {
+        record: '記録の入力',
+        history: '過去の記録一覧',
+        analytics: '月次・年次の成長推移',
+        data: 'バックアップ・CSV出力'
+      };
+      document.getElementById('headerSub').textContent = subMap[tabName] || '';
+
+      if (tabName === 'analytics') {
+        renderAnalytics();
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
