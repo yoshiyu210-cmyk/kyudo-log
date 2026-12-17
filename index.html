@@ -179,6 +179,31 @@
       border-color: var(--primary);
     }
 
+    .weather-fetch-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #c5d8cd;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .weather-fetch-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .weather-status {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
     .hit-rate-box {
       background: var(--primary-light);
       border: 1px solid #c5d8cd;
@@ -475,13 +500,17 @@
               <input type="time" id="timeInput" />
             </div>
             <div class="form-group full-width">
-              <label for="placeInput">練習場所</label>
-              <input type="text" id="placeInput" list="placeSuggestions" placeholder="例：〇〇市弓道場（近的）" />
+              <label for="placeInput">練習場所（候補から選択・自由記述可）</label>
+              <input type="text" id="placeInput" list="placeSuggestions" placeholder="例：石橋弓道場" value="石橋弓道場" />
               <datalist id="placeSuggestions">
-                <option value="近的道場"></option>
-                <option value="遠的道場"></option>
-                <option value="市民弓道場"></option>
+                <option value="石橋弓道場"></option>
+                <option value="栃木市総合運動公園弓道場"></option>
+                <option value="ユウケイ武道館"></option>
               </datalist>
+              <button type="button" class="weather-fetch-btn" id="fetchWeatherBtn" onclick="fetchWeatherForPlace()">
+                🌤️ 練習場所の現在の天気・気温・湿度を自動取得
+              </button>
+              <div class="weather-status" id="weatherStatus">※「石橋弓道場（下野市）」「栃木市総合運動公園弓道場（栃木市）」「ユウケイ武道館（宇都宮市）」に対応</div>
             </div>
             <div class="form-group">
               <label for="weatherInput">天気</label>
@@ -522,6 +551,7 @@
               <label for="arrowsInput">矢数（本）</label>
               <input type="number" id="arrowsInput" min="0" step="1" placeholder="例：20" required />
               <div class="quick-add-row">
+                <button type="button" class="chip-btn" onclick="addArrows(2)">+2射</button>
                 <button type="button" class="chip-btn" onclick="addArrows(4)">+4射</button>
                 <button type="button" class="chip-btn" onclick="addArrows(12)">+12射</button>
                 <button type="button" class="chip-btn" onclick="addArrows(20)">+20射</button>
@@ -555,7 +585,8 @@
               <button type="button" class="chip-btn focus-chip" data-tag="引き分け">引き分け</button>
               <button type="button" class="chip-btn focus-chip" data-tag="会・詰め合い">会・詰め合い</button>
               <button type="button" class="chip-btn focus-chip" data-tag="離れ・残心">離れ・残心</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="手の内・妻手">手の内・妻手</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="手の内">手の内</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="妻手">妻手</button>
               <button type="button" class="chip-btn focus-chip" data-tag="呼吸・精神面">呼吸・精神面</button>
             </div>
           </div>
@@ -715,6 +746,13 @@
     let analyticsMode = 'monthly';
     let growthChartInstance = null;
 
+    // 練習場所ごとの座標（緯度・経度）
+    const PLACE_COORDS = {
+      '石橋弓道場': { lat: 36.4342, lon: 139.8658, label: '下野市・石橋付近' },
+      '栃木市総合運動公園弓道場': { lat: 36.3948, lon: 139.7135, label: '栃木市・運動公園付近' },
+      'ユウケイ武道館': { lat: 36.5194, lon: 139.8548, label: '宇都宮市・ユウケイ武道館付近' }
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
       loadRecords();
       initDefaultDateTime();
@@ -771,6 +809,67 @@
       });
 
       document.getElementById('recordForm').addEventListener('submit', handleFormSubmit);
+    }
+
+    // 天気・気温・湿度の自動取得（Open-Meteo API：登録不要・無料・HTTPS対応）
+    async function fetchWeatherForPlace() {
+      const placeName = document.getElementById('placeInput').value.trim();
+      const btn = document.getElementById('fetchWeatherBtn');
+      const statusEl = document.getElementById('weatherStatus');
+
+      let target = PLACE_COORDS['石橋弓道場'];
+      if (PLACE_COORDS[placeName]) {
+        target = PLACE_COORDS[placeName];
+      } else if (placeName.includes('ユウケイ') || placeName.includes('宇都宮')) {
+        target = PLACE_COORDS['ユウケイ武道館'];
+      } else if (placeName.includes('栃木')) {
+        target = PLACE_COORDS['栃木市総合運動公園弓道場'];
+      } else if (placeName.includes('石橋') || placeName.includes('下野')) {
+        target = PLACE_COORDS['石橋弓道場'];
+      }
+
+      btn.disabled = true;
+      statusEl.textContent = `${target.label}の気象データを取得中...`;
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${target.lat}&longitude=${target.lon}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FTokyo`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('APIエラー');
+        const data = await res.json();
+        const current = data.current;
+
+        if (typeof current.temperature_2m === 'number') {
+          document.getElementById('tempInput').value = current.temperature_2m.toFixed(1);
+        }
+        if (typeof current.relative_humidity_2m === 'number') {
+          document.getElementById('humidityInput').value = Math.round(current.relative_humidity_2m);
+        }
+
+        const code = current.weather_code;
+        const wind = current.wind_speed_10m || 0;
+        let weatherText = '曇り';
+        if (code === 0 || code === 1) {
+          weatherText = '晴れ';
+        } else if (code >= 71 && code <= 77) {
+          weatherText = '雪';
+        } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 99)) {
+          weatherText = '雨';
+        } else {
+          weatherText = '曇り';
+        }
+        if (wind >= 28.8) {
+          weatherText = '風強め';
+        }
+        document.getElementById('weatherInput').value = weatherText;
+
+        statusEl.textContent = `取得完了（${target.label}／${weatherText}・${current.temperature_2m}℃・${current.relative_humidity_2m}%）`;
+        showToast('天気・気温・湿度を反映しました');
+      } catch (e) {
+        statusEl.textContent = '気象データの取得に失敗しました（電波状況を確認して手入力してください）';
+        showToast('取得に失敗しました');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function addArrows(n) {
@@ -928,6 +1027,7 @@
       document.getElementById('cancelEditBtn').style.display = 'none';
       document.getElementById('recordForm').reset();
       initDefaultDateTime();
+      document.getElementById('placeInput').value = '石橋弓道場';
       setSelectedFocusTags([]);
       updateHitRateDisplay();
       showToast('編集をキャンセルしました');
@@ -1321,7 +1421,7 @@
     function addSampleData() {
       const samples = [
         {
-          id: 'sample_1', date: '2025-10-18', time: '14:00', place: '近的道場',
+          id: 'sample_1', date: '2025-10-18', time: '14:00', place: '石橋弓道場',
           weather: '晴れ', temp: 19, humidity: 50, condition: '良好',
           arrows: 20, hits: 10, hitRate: 50.0,
           focusTags: ['足踏み・胴造り', '引き分け'],
@@ -1331,7 +1431,7 @@
           nextIssue: '大三から引き分けへの移行をスムーズにする', gearMemo: ''
         },
         {
-          id: 'sample_2', date: '2025-11-15', time: '13:30', place: '近的道場',
+          id: 'sample_2', date: '2025-11-15', time: '13:30', place: '栃木市総合運動公園弓道場',
           weather: '曇り', temp: 13, humidity: 48, condition: '普通',
           arrows: 24, hits: 14, hitRate: 58.3,
           focusTags: ['大三', '会・詰め合い'],
@@ -1341,17 +1441,17 @@
           nextIssue: '離れで右手が後ろに逃げないよう残心を意識する', gearMemo: ''
         },
         {
-          id: 'sample_3', date: '2026-01-24', time: '10:00', place: '近的道場',
+          id: 'sample_3', date: '2026-01-24', time: '10:00', place: '石橋弓道場',
           weather: '晴れ', temp: 7, humidity: 38, condition: 'やや疲れ気味',
           arrows: 20, hits: 13, hitRate: 65.0,
-          focusTags: ['離れ・残心', '手の内・妻手'],
+          focusTags: ['離れ・残心', '手の内'],
           goal: '寒い日でも肩をすくめず、落ち着いた離れを出す',
           action: '開始前に体操と素引きを十分に行い、指先を温めた',
           advice: '角見の働きが安定してきた。残心で姿勢を崩さないように',
           nextIssue: '後半の矢でも集中力を切らさない配分を作る', gearMemo: ''
         },
         {
-          id: 'sample_4', date: '2026-03-14', time: '14:00', place: '近的道場',
+          id: 'sample_4', date: '2026-03-14', time: '14:00', place: 'ユウケイ武道館',
           weather: '晴れ', temp: 16, humidity: 45, condition: '良好',
           arrows: 28, hits: 20, hitRate: 71.4,
           focusTags: ['会・詰め合い', '呼吸・精神面'],
