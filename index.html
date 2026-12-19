@@ -167,8 +167,8 @@
       background: var(--surface-alt);
       color: var(--text);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.8rem;
+      padding: 5px 12px;
+      font-size: 0.82rem;
       cursor: pointer;
       font-family: inherit;
     }
@@ -177,6 +177,25 @@
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+    }
+
+    .category-chip {
+      padding: 7px 18px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .duration-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .weather-fetch-btn {
@@ -330,6 +349,27 @@
     .log-date {
       font-weight: 700;
       font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      background: var(--primary);
+    }
+
+    .badge-cat.cat-審査 {
+      background: #8c5a2b;
+    }
+
+    .badge-cat.cat-大会 {
+      background: #b84a39;
     }
 
     .log-meta {
@@ -362,7 +402,7 @@
     .tag-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 6px;
       margin: 6px 0;
     }
 
@@ -490,14 +530,34 @@
 
         <div class="card">
           <h2 class="card-title" id="formCardTitle">基本情報・環境</h2>
+
+          <div class="form-group">
+            <label>記録の区分（必須）</label>
+            <div class="tag-list" id="categoryChips">
+              <button type="button" class="chip-btn category-chip active" data-cat="練習">練習</button>
+              <button type="button" class="chip-btn category-chip" data-cat="審査">審査</button>
+              <button type="button" class="chip-btn category-chip" data-cat="大会">大会</button>
+            </div>
+          </div>
+
           <div class="form-grid">
-            <div class="form-group">
-              <label for="dateInput">練習日</label>
+            <div class="form-group full-width">
+              <label for="dateInput">実施日</label>
               <input type="date" id="dateInput" required />
             </div>
             <div class="form-group">
               <label for="timeInput">開始時刻</label>
               <input type="time" id="timeInput" />
+            </div>
+            <div class="form-group">
+              <label for="endTimeInput">終了時刻</label>
+              <input type="time" id="endTimeInput" />
+            </div>
+            <div class="form-group full-width">
+              <div class="duration-box">
+                <span>練習時間（自動計算）</span>
+                <span id="durationDisplay">--分</span>
+              </div>
             </div>
             <div class="form-group full-width">
               <label for="placeInput">練習場所（候補から選択・自由記述可）</label>
@@ -577,23 +637,27 @@
           <h2 class="card-title">目標・工夫・指導・課題</h2>
 
           <div class="form-group">
-            <label>重点意識ポイント（任意・複数選択可）</label>
+            <label>重点意識ポイント（13項目・複数選択可）</label>
             <div class="tag-list" id="focusChips">
-              <button type="button" class="chip-btn focus-chip" data-tag="足踏み・胴造り">足踏み・胴造り</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="弓構え・打起し">弓構え・打起し</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="大三">大三</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="引き分け">引き分け</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="会・詰め合い">会・詰め合い</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="離れ・残心">離れ・残心</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="足踏み">足踏み</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="胴造り">胴造り</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="弓構え">弓構え</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="打起し">打起し</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="引分け">引分け</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="会">会</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="離れ">離れ</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="残心">残心</button>
               <button type="button" class="chip-btn focus-chip" data-tag="手の内">手の内</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="弓手">弓手</button>
               <button type="button" class="chip-btn focus-chip" data-tag="妻手">妻手</button>
-              <button type="button" class="chip-btn focus-chip" data-tag="呼吸・精神面">呼吸・精神面</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="呼吸">呼吸</button>
+              <button type="button" class="chip-btn focus-chip" data-tag="精神">精神</button>
             </div>
           </div>
 
           <div class="form-group">
             <label for="goalInput">その日の目標</label>
-            <textarea id="goalInput" placeholder="例：引き分けで縦線を崩さず、会の伸び合いを意識する"></textarea>
+            <textarea id="goalInput" placeholder="例：引分けで縦線を崩さず、会の伸び合いを意識する"></textarea>
           </div>
 
           <div class="form-group">
@@ -603,7 +667,7 @@
 
           <div class="form-group">
             <label for="adviceInput">先生からの指導内容</label>
-            <textarea id="adviceInput" placeholder="例：大三で右肘が上がりすぎている。左肩を落とす意識を持つこと"></textarea>
+            <textarea id="adviceInput" placeholder="例：打起しで右肘が上がりすぎている。左肩を落とす意識を持つこと"></textarea>
           </div>
 
           <div class="form-group">
@@ -630,10 +694,19 @@
         <h2 class="card-title">絞り込み・検索</h2>
         <div class="filter-bar">
           <div>
+            <label for="filterCategory">区分</label>
+            <select id="filterCategory" onchange="renderHistory()">
+              <option value="">すべて</option>
+              <option value="練習">練習</option>
+              <option value="審査">審査</option>
+              <option value="大会">大会</option>
+            </select>
+          </div>
+          <div>
             <label for="filterMonth">対象月</label>
             <input type="month" id="filterMonth" onchange="renderHistory()" />
           </div>
-          <div>
+          <div class="full-width">
             <label for="filterKeyword">キーワード検索</label>
             <input type="text" id="filterKeyword" placeholder="指導・課題・場所など" oninput="renderHistory()" />
           </div>
@@ -757,6 +830,7 @@
       loadRecords();
       initDefaultDateTime();
       bindEvents();
+      updateDurationDisplay();
       updateHitRateDisplay();
       renderAll();
       registerServiceWorker();
@@ -796,11 +870,21 @@
       const min = String(now.getMinutes()).padStart(2, '0');
       document.getElementById('dateInput').value = `${yyyy}-${mm}-${dd}`;
       document.getElementById('timeInput').value = `${hh}:${min}`;
+      document.getElementById('endTimeInput').value = '';
     }
 
     function bindEvents() {
+      document.getElementById('timeInput').addEventListener('input', updateDurationDisplay);
+      document.getElementById('endTimeInput').addEventListener('input', updateDurationDisplay);
       document.getElementById('arrowsInput').addEventListener('input', updateHitRateDisplay);
       document.getElementById('hitsInput').addEventListener('input', updateHitRateDisplay);
+
+      document.querySelectorAll('.category-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.category-chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
 
       document.querySelectorAll('.focus-chip').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -809,6 +893,43 @@
       });
 
       document.getElementById('recordForm').addEventListener('submit', handleFormSubmit);
+    }
+
+    function getSelectedCategory() {
+      const active = document.querySelector('.category-chip.active');
+      return active ? active.dataset.cat : '練習';
+    }
+
+    function setSelectedCategory(cat) {
+      const target = cat || '練習';
+      document.querySelectorAll('.category-chip').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cat === target);
+      });
+    }
+
+    function calcDurationMinutes(start, end) {
+      if (!start || !end) return null;
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      if (Number.isNaN(sh) || Number.isNaN(sm) || Number.isNaN(eh) || Number.isNaN(em)) return null;
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff < 0) diff += 24 * 60; // 日をまたぐ場合に対応
+      return diff;
+    }
+
+    function formatDuration(mins) {
+      if (mins === null || mins === undefined || Number.isNaN(mins)) return '--分';
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0) return `${h}時間${String(m).padStart(2, '0')}分（${mins}分）`;
+      return `${mins}分`;
+    }
+
+    function updateDurationDisplay() {
+      const start = document.getElementById('timeInput').value;
+      const end = document.getElementById('endTimeInput').value;
+      const mins = calcDurationMinutes(start, end);
+      document.getElementById('durationDisplay').textContent = formatDuration(mins);
     }
 
     // 天気・気温・湿度の自動取得（Open-Meteo API：登録不要・無料・HTTPS対応）
@@ -928,11 +1049,18 @@
         return;
       }
 
+      const startTime = document.getElementById('timeInput').value;
+      const endTime = document.getElementById('endTimeInput').value;
+      const durationMinutes = calcDurationMinutes(startTime, endTime);
+
       const editingId = document.getElementById('editingId').value;
       const record = {
         id: editingId || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        category: getSelectedCategory(),
         date: document.getElementById('dateInput').value,
-        time: document.getElementById('timeInput').value,
+        time: startTime,
+        endTime: endTime,
+        durationMinutes: durationMinutes,
         place: document.getElementById('placeInput').value.trim(),
         weather: document.getElementById('weatherInput').value,
         temp: document.getElementById('tempInput').value !== '' ? Number(document.getElementById('tempInput').value) : null,
@@ -975,6 +1103,8 @@
       document.getElementById('submitBtn').textContent = '記録を保存する';
       document.getElementById('cancelEditBtn').style.display = 'none';
 
+      setSelectedCategory('練習');
+      document.getElementById('endTimeInput').value = '';
       document.getElementById('arrowsInput').value = '';
       document.getElementById('hitsInput').value = '';
       document.getElementById('goalInput').value = '';
@@ -988,6 +1118,7 @@
       document.getElementById('weatherInput').value = keepWeather;
       document.getElementById('tempInput').value = keepTemp;
       document.getElementById('humidityInput').value = keepHumidity;
+      updateDurationDisplay();
       updateHitRateDisplay();
     }
 
@@ -996,8 +1127,10 @@
       if (!target) return;
 
       document.getElementById('editingId').value = target.id;
+      setSelectedCategory(target.category || '練習');
       document.getElementById('dateInput').value = target.date || '';
       document.getElementById('timeInput').value = target.time || '';
+      document.getElementById('endTimeInput').value = target.endTime || '';
       document.getElementById('placeInput').value = target.place || '';
       document.getElementById('weatherInput').value = target.weather || '';
       document.getElementById('tempInput').value = target.temp ?? '';
@@ -1015,6 +1148,7 @@
       document.getElementById('formCardTitle').textContent = '記録を編集中';
       document.getElementById('submitBtn').textContent = '変更を保存する';
       document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      updateDurationDisplay();
       updateHitRateDisplay();
       switchTab('record');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1026,9 +1160,11 @@
       document.getElementById('submitBtn').textContent = '記録を保存する';
       document.getElementById('cancelEditBtn').style.display = 'none';
       document.getElementById('recordForm').reset();
+      setSelectedCategory('練習');
       initDefaultDateTime();
       document.getElementById('placeInput').value = '石橋弓道場';
       setSelectedFocusTags([]);
+      updateDurationDisplay();
       updateHitRateDisplay();
       showToast('編集をキャンセルしました');
     }
@@ -1056,6 +1192,7 @@
     }
 
     function clearHistoryFilters() {
+      document.getElementById('filterCategory').value = '';
       document.getElementById('filterMonth').value = '';
       document.getElementById('filterKeyword').value = '';
       renderHistory();
@@ -1063,14 +1200,17 @@
 
     function renderHistory() {
       const container = document.getElementById('historyList');
+      const catFilter = document.getElementById('filterCategory').value;
       const monthFilter = document.getElementById('filterMonth').value;
       const keyword = document.getElementById('filterKeyword').value.trim().toLowerCase();
 
       const filtered = getSortedRecordsDesc().filter((r) => {
+        const recCat = r.category || '練習';
+        if (catFilter && recCat !== catFilter) return false;
         if (monthFilter && !(r.date || '').startsWith(monthFilter)) return false;
         if (keyword) {
           const hay = [
-            r.place, r.weather, r.condition, r.goal, r.action,
+            recCat, r.place, r.weather, r.condition, r.goal, r.action,
             r.advice, r.nextIssue, r.gearMemo, ...(r.focusTags || [])
           ].join(' ').toLowerCase();
           if (!hay.includes(keyword)) return false;
@@ -1079,12 +1219,20 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="card empty-msg">該当する練習記録がありません。</div>';
+        container.innerHTML = '<div class="card empty-msg">該当する記録がありません。</div>';
         return;
       }
 
       container.innerHTML = filtered.map((r) => {
+        const cat = r.category || '練習';
         const rate = calcRate(r.hits, r.arrows).toFixed(1);
+        const timeRange = r.time
+          ? (r.endTime ? `${r.time}〜${r.endTime}` : r.time)
+          : '';
+        const durText = (r.durationMinutes !== null && r.durationMinutes !== undefined)
+          ? `（${formatDuration(r.durationMinutes)}）`
+          : '';
+
         const envParts = [];
         if (r.place) envParts.push(r.place);
         if (r.weather) envParts.push(`天気:${r.weather}`);
@@ -1100,7 +1248,10 @@
           <article class="log-item">
             <div class="log-top">
               <div>
-                <div class="log-date">${escapeHtml(r.date)} ${r.time ? escapeHtml(r.time) : ''}</div>
+                <div class="log-date">
+                  <span class="badge-cat cat-${escapeHtml(cat)}">${escapeHtml(cat)}</span>
+                  <span>${escapeHtml(r.date)} ${escapeHtml(timeRange)}${escapeHtml(durText)}</span>
+                </div>
                 <div class="log-meta">${escapeHtml(envParts.join(' ／ '))}</div>
               </div>
               <div class="badge-rate">${r.hits}/${r.arrows}射 (${rate}%)</div>
@@ -1156,7 +1307,7 @@
       const overallRate = calcRate(totalHits, totalArrows).toFixed(1);
 
       document.getElementById('summaryStats').innerHTML = `
-        <div class="stat-box"><div class="stat-name">総練習回数</div><div class="stat-num">${totalSessions}回</div></div>
+        <div class="stat-box"><div class="stat-name">総回数</div><div class="stat-num">${totalSessions}回</div></div>
         <div class="stat-box"><div class="stat-name">総矢数</div><div class="stat-num">${totalArrows}本</div></div>
         <div class="stat-box"><div class="stat-name">総的中数</div><div class="stat-num">${totalHits}本</div></div>
         <div class="stat-box"><div class="stat-name">通算的中率</div><div class="stat-num">${overallRate}%</div></div>
@@ -1215,7 +1366,7 @@
         ? '<div class="empty-msg">指導内容・次回課題のメモがまだありません。</div>'
         : notes.slice(0, 15).map((r) => `
             <div class="note-list-item">
-              <div class="note-date">${escapeHtml(r.date)} ${r.place ? `（${escapeHtml(r.place)}）` : ''}</div>
+              <div class="note-date">[${escapeHtml(r.category || '練習')}] ${escapeHtml(r.date)} ${r.place ? `（${escapeHtml(r.place)}）` : ''}</div>
               ${r.advice ? `<div class="log-detail"><span class="log-detail-label">指導：</span>${escapeHtml(r.advice)}</div>` : ''}
               ${r.nextIssue ? `<div class="log-detail"><span class="log-detail-label">次回課題：</span>${escapeHtml(r.nextIssue)}</div>` : ''}
             </div>
@@ -1290,7 +1441,7 @@
       }
 
       const headers = [
-        '日付', '開始時刻', '練習場所', '天気', '気温(℃)', '湿度(%)', '体調',
+        '区分', '日付', '開始時刻', '終了時刻', '練習時間(分)', '練習場所', '天気', '気温(℃)', '湿度(%)', '体調',
         '矢数', '的中数', '的中率(%)', '重点ポイント', '目標', 'やったこと',
         '先生からの指導内容', '次回の課題', '道具・メモ'
       ];
@@ -1299,8 +1450,11 @@
       const rows = sorted.map((r) => {
         const rate = calcRate(r.hits, r.arrows).toFixed(1);
         return [
+          r.category || '練習',
           r.date || '',
           r.time || '',
+          r.endTime || '',
+          r.durationMinutes ?? '',
           r.place || '',
           r.weather || '',
           r.temp ?? '',
@@ -1339,7 +1493,7 @@
     function exportJSON() {
       const payload = {
         app: 'kyudo-practice-log',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         records
       };
@@ -1421,44 +1575,44 @@
     function addSampleData() {
       const samples = [
         {
-          id: 'sample_1', date: '2025-10-18', time: '14:00', place: '石橋弓道場',
-          weather: '晴れ', temp: 19, humidity: 50, condition: '良好',
+          id: 'sample_1', category: '練習', date: '2025-10-18', time: '14:00', endTime: '16:00', durationMinutes: 120,
+          place: '石橋弓道場', weather: '晴れ', temp: 19, humidity: 50, condition: '良好',
           arrows: 20, hits: 10, hitRate: 50.0,
-          focusTags: ['足踏み・胴造り', '引き分け'],
+          focusTags: ['足踏み', '胴造り', '引分け'],
           goal: '足踏みの幅を一定にし、左右均等に引く',
           action: '毎射、足先と矢所のラインを確認してから構えた',
-          advice: '引き分け後半で打起しの高さが下がり気味。肩のラインを保つこと',
-          nextIssue: '大三から引き分けへの移行をスムーズにする', gearMemo: ''
+          advice: '引分け後半で打起しの高さが下がり気味。肩のラインを保つこと',
+          nextIssue: '打起しから引分けへの移行をスムーズにする', gearMemo: ''
         },
         {
-          id: 'sample_2', date: '2025-11-15', time: '13:30', place: '栃木市総合運動公園弓道場',
-          weather: '曇り', temp: 13, humidity: 48, condition: '普通',
-          arrows: 24, hits: 14, hitRate: 58.3,
-          focusTags: ['大三', '会・詰め合い'],
-          goal: '大三の位置を安定させ、会で縦に伸び合う',
-          action: '早気にならないよう、会に入ってから一呼吸置く練習をした',
-          advice: '妻手の力みが抜けてきて矢勢が良くなっている',
-          nextIssue: '離れで右手が後ろに逃げないよう残心を意識する', gearMemo: ''
+          id: 'sample_2', category: '審査', date: '2025-11-15', time: '09:30', endTime: '12:00', durationMinutes: 150,
+          place: '栃木市総合運動公園弓道場', weather: '曇り', temp: 13, humidity: 48, condition: '普通',
+          arrows: 2, hits: 1, hitRate: 50.0,
+          focusTags: ['会', '残心', '精神'],
+          goal: '落ち着いた動作と呼吸で二射を引き切る',
+          action: '入場前に呼吸を整え、自分のリズムを崩さないよう意識した',
+          advice: '残心が安定しており、落ち着いて見えた',
+          nextIssue: '普段の練習から審査の間合いを意識する', gearMemo: ''
         },
         {
-          id: 'sample_3', date: '2026-01-24', time: '10:00', place: '石橋弓道場',
-          weather: '晴れ', temp: 7, humidity: 38, condition: 'やや疲れ気味',
+          id: 'sample_3', category: '練習', date: '2026-01-24', time: '10:00', endTime: '11:30', durationMinutes: 90,
+          place: '石橋弓道場', weather: '晴れ', temp: 7, humidity: 38, condition: 'やや疲れ気味',
           arrows: 20, hits: 13, hitRate: 65.0,
-          focusTags: ['離れ・残心', '手の内'],
+          focusTags: ['離れ', '手の内', '弓手'],
           goal: '寒い日でも肩をすくめず、落ち着いた離れを出す',
           action: '開始前に体操と素引きを十分に行い、指先を温めた',
           advice: '角見の働きが安定してきた。残心で姿勢を崩さないように',
           nextIssue: '後半の矢でも集中力を切らさない配分を作る', gearMemo: ''
         },
         {
-          id: 'sample_4', date: '2026-03-14', time: '14:00', place: 'ユウケイ武道館',
-          weather: '晴れ', temp: 16, humidity: 45, condition: '良好',
-          arrows: 28, hits: 20, hitRate: 71.4,
-          focusTags: ['会・詰め合い', '呼吸・精神面'],
+          id: 'sample_4', category: '大会', date: '2026-03-14', time: '09:00', endTime: '15:00', durationMinutes: 360,
+          place: 'ユウケイ武道館', weather: '晴れ', temp: 16, humidity: 45, condition: '良好',
+          arrows: 8, hits: 5, hitRate: 62.5,
+          focusTags: ['呼吸', '精神', '妻手'],
           goal: '的中を意識しすぎず、射法八節の流れをつなげる',
-          action: '的中数を見ずに矢を番え、自分の感覚だけで評価した',
+          action: '一射ごとに息を整え、妻手の力みを抜くことに集中した',
           advice: '全体の流れに落ち着きが出てきた。この調子で継続を',
-          nextIssue: '審査を意識した通し矢でも同じリズムを保つ', gearMemo: ''
+          nextIssue: '立ちの間合いでも同じリズムを保つ', gearMemo: ''
         }
       ];
 
